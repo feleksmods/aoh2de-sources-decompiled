@@ -1,0 +1,55 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+def gameDir = layout.projectDirectory.dir('game')
+def main = 'aoc.kingdoms.lukasz.jakowski.desktop.DesktopLauncher'
+
+group = 'local.aoh2'
+version = '1.0'
+
+repositories { mavenCentral() }
+
+tasks.register('runGame', JavaExec) {
+    group = 'application'
+    dependsOn tasks.named('classes')
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass.set(main)
+    workingDir = gameDir.asFile
+
+    jvmArgs '-Dfile.encoding=UTF-8', '-Xmx2g', '--enable-native-access=ALL-UNNAMED'
+    standardInput = System.in
+}
+
+dependencies {
+    implementation 'com.badlogicgames.gdx:gdx:1.10.0'
+    implementation 'com.badlogicgames.gdx:gdx-backend-lwjgl3:1.10.0'
+    implementation 'com.badlogicgames.gdx:gdx-freetype:1.10.0'
+
+    implementation 'com.code-disaster.steamworks4j:steamworks4j:1.9.0'
+
+    implementation platform("org.lwjgl:lwjgl-bom:3.2.3")
+
+    implementation "org.lwjgl:lwjgl"
+    implementation "org.lwjgl:lwjgl-glfw"
+    implementation "org.lwjgl:lwjgl-opengl"
+    implementation "org.lwjgl:lwjgl-openal"
+    implementation "org.lwjgl:lwjgl-jemalloc"
+}
+
+application {
+    mainClass = 'aoc.kingdoms.lukasz.jakowski.desktop.DesktopLauncher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '1000'
+}
+
+tasks.named('run') {
+    workingDir = file('.')
+    jvmArgs '-Dfile.encoding=UTF-8'
+}

@@ -1,0 +1,14 @@
+package age.of.civilizations2.jakowski.lukasz.GameValues;
+
+public class GV_IncomeProduction {
+   public float TAXATION_LEVEL_INFLUENCE_PRODUCTION = 0.175F;
+   public float DEVELOPMENT_EMPLOYMENT_BONUS_PER_DEV = 0.6725F;
+   public float TECH_EMPLOYMENT_BONUS_PER_TECH_LEVEL = 0.3625F;
+   public float BASE_PRODUCTION_EFFICIENCY = 0.0685F;
+   public float PRODUCTION_EFFICIENCY_PER_TECH_LVL = 0.575F;
+   public float PRODUCTION_EFFICIENCY_PER_DEVELOPMENT = 0.8625F;
+   public float PROV_STABILITY_BASE = 0.425F;
+   public float PROV_STABILITY_MODIFIER = 0.575F;
+   public float CAPITAL_PRODUCTION_BONUS_MODIFIER = 0.18F;
+   public float OCCUPIED_PROVINCE_INCOME_PRODUCTION_MODIFIER = 0.1F;
+}

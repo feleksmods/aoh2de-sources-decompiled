@@ -1,0 +1,53 @@
+package age.of.civilizations2.jakowski.lukasz;
+
+public class Event_Conditions_IsPartOfHRE extends Event_Conditions {
+   private static final long serialVersionUID = 8289996079484521104L;
+   public int iCivID = -1;
+
+   @Override
+   public int getCivID() {
+      return this.iCivID;
+   }
+
+   @Override
+   public void setCivID(int nCivID) {
+      this.iCivID = nCivID;
+   }
+
+   @Override
+   public boolean updateCivIDAfterRemove(int nRemovedCivID) {
+      if (this.iCivID == nRemovedCivID) {
+         this.iCivID = -1;
+         return true;
+      }
+
+      if (nRemovedCivID < this.iCivID) {
+         this.iCivID--;
+      }
+
+      return false;
+   }
+
+   @Override
+   public boolean outCondition() {
+      try {
+         return CFG.core.getCiv(this.getCivID()).getIsPartOfHolyRomanEmpire();
+      } catch (IndexOutOfBoundsException ex) {
+         return false;
+      }
+   }
+
+   @Override
+   public String getConditionText() {
+      try {
+         return CFG.lang.get("IsPartOfHRE") + ": " + CFG.core.getCiv(this.getCivID()).getCivName();
+      } catch (IndexOutOfBoundsException ex) {
+         return CFG.lang.get("IsPartOfHRE");
+      }
+   }
+
+   @Override
+   public final void editViewID() {
+      CFG.menus.setMenuID(View.eCREATE_SCENARIO_EVENTS_COND_ISPARTOFHRE);
+   }
+}

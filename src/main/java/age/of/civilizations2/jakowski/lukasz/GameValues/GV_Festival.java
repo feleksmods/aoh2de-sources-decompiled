@@ -1,0 +1,14 @@
+package age.of.civilizations2.jakowski.lukasz.GameValues;
+
+public class GV_Festival {
+   public int COST_FESTIVAL_MOVEMENT_POINTS = 8;
+   public int FESTIVAL_COST_GOLD_BASE = 500;
+   public float FESTIVAL_COST_GOLD_BASE_MODIFIER = 0.6425F;
+   public float FESTIVAL_COST_GOLD_TECH_LEVEL_MODIFIER = 0.1625F;
+   public float FESTIVAL_COST_GOLD_ACTIVE_FESTIVAL_MODIFIER = 0.2F;
+   public int FESTIVAL_NUM_OF_TURNS = 7;
+   public float HAPPINESS_GAIN_PER_TURN_BASE = 0.0145F;
+   public float HAPPINESS_GAIN_PER_TURN_BASED_ON_PROVINCE_HAPPINESS_MODIFIER = 0.00612F;
+   public float HAPPINESS_GAIN_NEIGHBORING_PROVINCES = 0.0045F;
+   public float AI_FESTIVAL_MIN_GOLD_MODIFIER = 1.1F;
+}

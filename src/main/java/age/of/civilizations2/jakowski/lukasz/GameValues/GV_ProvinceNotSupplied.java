@@ -1,0 +1,9 @@
+package age.of.civilizations2.jakowski.lukasz.GameValues;
+
+public class GV_ProvinceNotSupplied {
+   public float NOT_SUPPLIED_PROVINCE_DEFENSE_BONUS_DECAY_PER_TURN = 0.1F;
+   public float NOT_SUPPLIED_PROVINCE_DEFENSE_BONUS_DECAY_LIMIT = 0.85F;
+   public int NOT_SUPPLIED_PROVINCE_STARVATION_START_TURN_THRESHOLD = 2;
+   public float NOT_SUPPLIED_PROVINCE_STARVATION_PENALTY_PER_TURN = 0.04F;
+   public int NOT_SUPPLIED_PROVINCE_LOSE_CONTROL_AFTER_TURNS = 13;
+}

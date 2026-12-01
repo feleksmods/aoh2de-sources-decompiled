@@ -1,0 +1,82 @@
+package age.of.civilizations2.jakowski.lukasz;
+
+import java.io.Serializable;
+
+public class SettingsGD implements Serializable {
+   private static final long serialVersionUID = 0L;
+   public String LANG_TAG = null;
+   public int FONT_MAIN_SIZEX = -1;
+   public int FONT_BORDER_SIZEX = 72;
+   public int FONT_ARMY_SIZEX = -1;
+   public float VOLUME_MUSIC = 0.4F;
+   public float VOLUME_SOUNDS = 0.55F;
+   public float VOLUME_MASTER = 1.0F;
+   public int FONT_BORDER_WIDTH = 1;
+   public int PROV_ALPHA = 100;
+   public int OCCUPIED_PROV_ALPHA = 100;
+   public float OCCUPIED_STRIPES_SIZE = 2.0F;
+   public boolean ENABLE_INNERBORDERS = true;
+   public boolean DRAW_MOVE_UNITS_ARMY_IN_EVERYSINGLE_PROVINCE = true;
+   public boolean CONFIRM_END_TURN = false;
+   public boolean CONFIRM_NO_ORDERS = false;
+   public boolean CONFIRM_NEXT_PLAYER_TURN = true;
+   public boolean DRAW_CIVILIZATIONS_NAMES_OVER_PROVINCES_IN_GAME = true;
+   public int PERCENTAGE_OF_CITIES_ON_MAP = 22;
+   public int TURNS_BETWEEN_AUTOSAVEX = 200;
+   public boolean CONTINUOUS_RENDERING = true;
+   public float CITIES_FONT_SCALE = 0.35F;
+   public final int CITIES_DEFAULT_FONT_SIZE = 10;
+   public Color_GameData civNamesFontColor = new Color_GameData(0.0F, 0.0F, 0.0F);
+   public float civNamesFontColor_ALPHA = 0.85F;
+   public Color_GameData civNamesFontColorBorder = new Color_GameData(0.58F, 0.58F, 0.58F);
+   public float civNamesFontColorBorder_ALPHA = 0.45F;
+   public float CIV_NAMES_MIN_SCALE_OF_FONT = 0.3F;
+   public int CIVILIZATIONS_NAMES_INTERVAL = 1000;
+   public Color_GameData COLOR_PROVINCE_BG_WASTELAND = new Color_GameData(0.7882353F, 0.64705884F, 0.5137255F);
+   public float PROVINCE_ALPHA_WASTELAND = 0.2F;
+   public Color_GameData COLOR_PROVINCE_DISCOVERY = new Color_GameData(0.039215688F, 0.039215688F, 0.11764706F);
+   public float COLOR_PROVINCE_DISCOVERY_ALPHA = 0.11764706F;
+   public String sMoveLine = "default";
+   public String sHighlightLine = "62";
+   public float STOP_SCALING_ARMY = 20.0F;
+   public float STOP_SCALING_ARMY_MOBILE = 2.0F;
+   public boolean showNextPlayerView = false;
+   public boolean showOrderOfMovesView = false;
+   public boolean loadCursor = false;
+   public boolean gameRated = false;
+   public boolean randomLeaders = false;
+   public int BORDER_EXTRA_WIDTH = 0;
+   public float PROVINCE_NAMES_ALPHA = 0.45F;
+   public int SPROVN = 2;
+   public float PROVINCE_NAMES_SCALE = 0.06F;
+   public boolean EDGE_SCROLLING = false;
+   public boolean CLOUDS = true;
+   public int SHORTEN_ARMY_OVER = 1000;
+   public boolean SHOW_COMBAT_MOVEMENT = true;
+   public boolean SHOW_BATTLE_REPORT = false;
+   public boolean CAPITAL_FLAGS_HIGH = true;
+   public boolean ANDROID_LOAD_MAP_OVERLAYS = false;
+   public int SHIPS_ON_MAP = 10;
+   public int LOAD_CIVS_SPEED = 2;
+   public int LOAD_PROVINCES_SPEED = 2;
+   public int SAVE_CIVS_SPEED = 2;
+   public int SAVE_PROVINCES_SPEED = 2;
+   public boolean USE_OLD_PROVINCE_BORDER = false;
+   public int MENU_EXTRA_LEFT = 0;
+   public boolean DRAW_WAR_ON_MAP = true;
+   public boolean DRAW_2_ON_MAP = true;
+   public boolean DRAW_3_ON_MAP = true;
+   public boolean DRAW_4_ON_MAP = true;
+   public boolean DRAW_5_ON_MAP = true;
+   public float BORDER_EXTRA_THICKNESS = 0.0F;
+   public Color_GameData borderStraight = new Color_GameData(0.04F, 0.04F, 0.04F);
+   public Color_GameData borderDashed = new Color_GameData(0.0F, 0.0F, 0.0F);
+   public boolean ENABLE_LORD_FLAG_OVER_VASSAL_FLAG = true;
+   public boolean ENABLE_FLAG_WAVING = true;
+   public boolean ENABLE_HIDE_UI_HOTKEY = false;
+   public boolean ENABLE_EYES = false;
+
+   public final void updateCitiesFontScale() {
+      this.CITIES_FONT_SCALE = 10.0F / this.FONT_MAIN_SIZEX;
+   }
+}

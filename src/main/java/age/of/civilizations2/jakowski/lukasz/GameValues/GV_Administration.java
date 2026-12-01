@@ -1,0 +1,14 @@
+package age.of.civilizations2.jakowski.lukasz.GameValues;
+
+public class GV_Administration {
+   public float ADMIN_COST_PER_ECONOMY = 0.003248F;
+   public float ADMIN_COST_PER_POP_DEVELOPMENT_BASE = 0.0024F;
+   public float ADMIN_COST_POP_PER_DEVELOPMENT_MODIFIER = 7.25E-4F;
+   public float ADMIN_COST_GROWTH_EXPONENT = 0.935F;
+   public float ADMIN_COST_DISTANCE_DIVISOR_BASE = 1.5275F;
+   public float ADMIN_COST_DISTANCE_DIVISOR_PER_STABILITY_MODIFIER = 0.125F;
+   public float ADMIN_COST_HAPPINESS_ADJUSTMENT = 0.13468F;
+   public float ADMIN_COST_TAXATION_BASE = 0.9325F;
+   public float ADMIN_COST_TAXATION_MODIFIER = 0.0715F;
+   public float ADMIN_COST_TAXATION_STABILITY_MODIFIER = 0.0325F;
+}

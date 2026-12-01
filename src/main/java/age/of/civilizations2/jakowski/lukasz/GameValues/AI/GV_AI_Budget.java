@@ -1,0 +1,47 @@
+package age.of.civilizations2.jakowski.lukasz.GameValues.AI;
+
+public class GV_AI_Budget {
+   public int BUDGET_MAX = 300;
+   public int MAX_RESEARCH_IF_GOLD_OVER = 999999;
+   public float WAR_BASE_HAPPINESS = 0.7F;
+   public int WAR_HAPPINESS_THRESHOLD_VERY_LOW = 20;
+   public int WAR_HAPPINESS_THRESHOLD_LOW = 40;
+   public int WAR_HAPPINESS_THRESHOLD_MEDIUM = 55;
+   public int WAR_HAPPINESS_THRESHOLD_HIGH = 80;
+   public float WAR_HAPPINESS_DIVISOR_VERY_LOW = 16.0F;
+   public float WAR_HAPPINESS_DIVISOR_LOW = 4.0F;
+   public float WAR_HAPPINESS_DIVISOR_MEDIUM = 2.0F;
+   public float WAR_MIN_PROVINCE_HAPPINESS_RUN_FESTIVAL_MODIFIER = 115.0F;
+   public int WAR_HAPPINESS_HIGH_RANDOM_1000 = 1450;
+   public float BASE_HAPPINESS = 0.7F;
+   public int HAPPINESS_THRESHOLD_VERY_LOW = 20;
+   public int HAPPINESS_THRESHOLD_LOW = 40;
+   public int HAPPINESS_THRESHOLD_MEDIUM = 55;
+   public int HAPPINESS_THRESHOLD_HIGH = 80;
+   public float HAPPINESS_DIVISOR_VERY_LOW = 16.0F;
+   public float HAPPINESS_DIVISOR_LOW = 4.0F;
+   public float HAPPINESS_DIVISOR_MEDIUM = 2.0F;
+   public float MIN_PROVINCE_HAPPINESS_RUN_FESTIVAL_MODIFIER = 115.0F;
+   public int HAPPINESS_HIGH_RANDOM_1000 = 1450;
+   public float WAR_GOLD_RESERVE_BASE = 0.675F;
+   public float WAR_GOLD_RESERVE_LOW = 0.25F;
+   public float WAR_GOLD_RESERVE_REDUCTION_BASE = 0.4F;
+   public float WAR_GOLD_RESERVE_REDUCTION_SCALE = 0.375F;
+   public float GOLD_RESERVE_BASE = 1.0F;
+   public float GOLD_RESERVE_LOCKED = 0.275F;
+   public float GOLD_RESERVE_LOCKED_BONUS = 0.225F;
+   public float GOLD_RESERVE_ASSIMILATION_MIN = 0.1F;
+   public float GOLD_RESERVE_ASSIMILATION_SCALE = 0.9F;
+   public float GOLD_RESERVE_TREASURY_MAX = 2.25F;
+   public float GOLD_RESERVE_TREASURY_DECREASE = 0.75F;
+   public float WAR_TOTAL_BUDGET_BASE = 0.97F;
+   public float WAR_NO_MONEY_SPENDING_MIN = 0.04F;
+   public int WAR_NO_MONEY_SPENDING_RAND_100 = 46;
+   public float TOTAL_BUDGET_BASE = 0.97F;
+   public float NO_MONEY_SPENDING_MIN = 0.04F;
+   public int NO_MONEY_SPENDING_RAND_100 = 46;
+   public int EXTRA_RESEARCH_EVERY_X_TURN = 27;
+   public int EXTRA_RESEARCH_MIN_GOLD = 1000;
+   public float EXTRA_RESEARCH_MIN = 0.3F;
+   public int EXTRA_RESEARCH_RAND_100 = 32;
+}

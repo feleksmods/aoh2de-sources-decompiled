@@ -1,0 +1,338 @@
+package age.of.civilizations2.jakowski.lukasz.MapA.Plagues.Nuke;
+
+import age.of.civilizations2.jakowski.lukasz.CFG;
+import age.of.civilizations2.jakowski.lukasz.GameCalendar;
+import age.of.civilizations2.jakowski.lukasz.Images;
+import age.of.civilizations2.jakowski.lukasz.Province;
+import age.of.civilizations2.jakowski.lukasz.Renderer;
+import age.of.civilizations2.jakowski.lukasz.GameValues.GameValues;
+import age.of.civilizations2.jakowski.lukasz.MapA.Mode.MapModesManager;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.MEHover_2E;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.ME_Hover_2Type;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.ME_Hover_2Type_Flag;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.ME_Hover_2Type_Flag_Big;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.ME_Hover_2Type_Image;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.ME_Hover_2Type_Image_Big;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.ME_Hover_2Type_Space;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.ME_Hover_2Type_Text;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.ME_Hover_2Type_TextDesc;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.ME_Hover_2Type_Text_Big;
+import age.of.civilizations2.jakowski.lukasz.MenuE_HoverP.ME_Hover_v2;
+import age.of.civilizations2.jakowski.lukasz.Messages.Province.Nuke.Message_Nuke_OurProvince;
+import java.util.ArrayList;
+import java.util.List;
+
+public class NukeManager {
+   public static int getAtomicBombCost(int civID) {
+      return (int)Math.max(
+         GameValues.gvAtomic.COST_MIN,
+         GameValues.gvAtomic.COST_BASE
+            + CFG.BUILD_NUKES_EXTRA_COST
+            - CFG.core.getCiv(civID).getTechLevelINT() * GameValues.gvAtomic.COST_REDUCTION_PER_TECH_LVL
+            + GameValues.gvAtomic.COST_PER_ATOMIC_BOMB_EXTRA * getAtomicBombs_PlusInConstruction(civID)
+      );
+   }
+
+   public static int getAtomicBombConstructionTime(int civID) {
+      return (int)Math.max(
+         1.0F, GameValues.gvAtomic.CONSTRUCTION_TURNS + GameValues.gvAtomic.CONSTRUCTION_TURNS_EXTRA_PER_ATOMIC_BOMB * getAtomicBombs_PlusInConstruction(civID)
+      );
+   }
+
+   public static int getAtomicBombs_PlusInConstruction(int civID) {
+      return Math.max(0, CFG.core.getCiv(civID).civGD.iNukes + CFG.core.getCiv(civID).civGD.nukesConstruction.size());
+   }
+
+   public static int getAtomicBombsLimit(int civID) {
+      return (int)Math.max(
+         1.0F,
+         GameValues.gvAtomic.ATOMIC_BOMBS_LIMIT
+            + CFG.core.getCiv(civID).getTechLevelINT() / (GameValues.gvAtomic.ATOMIC_BOMBS_LIMIT_EXTRA_PER_TECH_LVL * 100.0F)
+      );
+   }
+
+   public static boolean canBuildMore(int civID) {
+      return CFG.ENABLE_NUKES && getAtomicBombs_PlusInConstruction(civID) < getAtomicBombsLimit(civID);
+   }
+
+   public static boolean canBuildNuke_TechLvl(int civID) {
+      return CFG.NUKES_REQUIRED_TECH_LVL <= CFG.core.getCiv(civID).getTechLevel();
+   }
+
+   public static boolean canBuildNuke_Year() {
+      return !CFG.NUKES_MIN_YEAR_ENABLED || GameCalendar.currYear >= GameValues.gvAtomic.ATOMIC_BOMB_MIN_YEAR;
+   }
+
+   public static boolean buildNuke(int civID) {
+      if (!canBuildMore(civID)) {
+         return false;
+      }
+
+      if (CFG.core.getCiv(civID).getGold() < getAtomicBombCost(civID)) {
+         return false;
+      }
+
+      if (!canBuildNuke_TechLvl(civID)) {
+         return false;
+      }
+
+      if (!canBuildNuke_Year()) {
+         return false;
+      }
+
+      if (CFG.core.getCiv(civID).getRankPos() > CFG.NUKES_TOP_CIVS) {
+         return false;
+      }
+
+      CFG.core.getCiv(civID).setGold(CFG.core.getCiv(civID).getGold() - getAtomicBombCost(civID));
+      CFG.core.getCiv(civID).civGD.nukesConstruction.add(getAtomicBombConstructionTime(civID));
+      return true;
+   }
+
+   public static boolean canDropNuke(int civID, int provinceID) {
+      if (CFG.ENABLE_NUKES && CFG.core.getCiv(civID).civGD.iNukes > 0) {
+         if (CFG.core.getProv(provinceID).getTrueOwnerOfProv() == civID) {
+            return false;
+         }
+
+         if (CFG.core.getCivsAtWar(civID, CFG.core.getProv(provinceID).getTrueOwnerOfProv())
+            || CFG.core.getCivsAtWar(civID, CFG.core.getProv(provinceID).getCivId())) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   public static int dropNuke(int civID, int provinceID) {
+      return dropNuke(civID, provinceID, false);
+   }
+
+   public static int dropNuke(int civID, int provinceID, boolean free) {
+      try {
+         if (canDropNuke(civID, provinceID) || free) {
+            if (!free) {
+               CFG.core.getCiv(civID).civGD.iNukes--;
+            }
+
+            int out = 0;
+            int armyLosses = 0;
+            Province province = CFG.core.getProv(provinceID);
+
+            try {
+               for (int a = province.getCivsSize() - 1; a >= 0; a--) {
+                  int tArmy = province.getArmyID(a);
+                  int tArmyCivID = province.getCivId(a);
+                  int nArmy = (int)(province.getArmyID(a) * GameValues.gvAtomic.NUKE_CASUALTIES_ARMY_PERC);
+                  if (nArmy >= GameValues.gvAtomic.NUKE_MIN_SURVIVING_ARMY) {
+                     out += province.getArmyID(a) - nArmy;
+                     province.updateArmy4(province.getCivId(a), nArmy);
+                  } else {
+                     out += province.getArmyID(a);
+                     province.updateArmy4(province.getCivId(a), 0);
+                  }
+
+                  armyLosses += tArmy - province.getArmyCivID1(tArmyCivID);
+               }
+            } catch (Exception ex) {
+               CFG.exceptionStack(ex);
+            }
+
+            int economyLosses = province.getEco();
+            province.setEco((int)(province.getEco() * GameValues.gvAtomic.NUKE_ECONOMY_DAMAGE_PERC));
+            economyLosses -= province.getEco();
+
+            try {
+               for (int a = province.getPop().getNatsSize() - 1; a >= 0; a--) {
+                  int value = (int)(province.getPop().getPopulationID(a) * GameValues.gvAtomic.NUKE_POPULATION_DAMAGE_PERC);
+                  out += province.getPop().getPopulationID(a) - value;
+                  province.getPop().setPopulationOfCivID(province.getPop().getCivID(a), value);
+               }
+            } catch (Exception ex) {
+               CFG.exceptionStack(ex);
+            }
+
+            Renderer.aNK(provinceID);
+            CFG.plagueManager.addPlague_Radiation(provinceID);
+            if (CFG.core.getCiv(province.getCivId()).getIsPlayer()) {
+               CFG.menus
+                  .rebuildMenu_InGame_Infobox(
+                     CFG.lang.get("AtomicBombing") + ": " + province.getProvName(),
+                     CFG.lang.get("Casualties") + ": " + CFG.getNumberWthSpaces("" + out),
+                     Images.infoNuke,
+                     civID
+                  );
+               CFG.core
+                  .getCiv(province.getCivId())
+                  .getCivDiploGD()
+                  .messageBox
+                  .addMessage(new Message_Nuke_OurProvince(civID, province.getProvID(), out, economyLosses, armyLosses));
+               if (MapModesManager.VIEW_POPULATION_MODE == CFG.mapModesManager.getActiveMapModeID()) {
+                  CFG.menus.setVisible_InGame_ViewPopulationAll(true);
+               }
+            }
+
+            try {
+               if (GameValues.gvAtomic.PROVINCE_DESTROY_PORT && province.getLvlOfPort() > 0) {
+                  province.setLvlOfPort(0);
+               }
+
+               if (GameValues.gvAtomic.PROVINCE_DESTROY_WORKSHOP && province.getLvlOfWorkshop() > 0) {
+                  province.setLvlOfWorkshop(0);
+               }
+
+               if (GameValues.gvAtomic.PROVINCE_DESTROY_FORT && province.getLvlOfFort() > 0) {
+                  province.setLvlOfFort(0);
+               }
+
+               if (GameValues.gvAtomic.PROVINCE_DESTROY_WATCHTOWER && province.getLvlOfWatchTower() > 0) {
+                  province.setLvlOfWatchTower(0);
+               }
+
+               if (GameValues.gvAtomic.PROVINCE_DESTROY_ARMOURY && province.getLvlOfArmoury() > 0) {
+                  province.setLvlOfArmoury(0);
+               }
+
+               if (GameValues.gvAtomic.PROVINCE_DESTROY_SUPPLY_CAMP && province.getLvlOfSupply() > 0) {
+                  province.setLvlOfSupply(0);
+               }
+
+               if (GameValues.gvAtomic.PROVINCE_DESTROY_LIBRARY && province.getLvlOfLibrary() > 0) {
+                  province.setLvlOfLibrary(0);
+               }
+
+               if (GameValues.gvAtomic.PROVINCE_DESTROY_FARM && province.getLvlOfFarm() > 0) {
+                  province.setLvlOfFarm(0);
+               }
+
+               if (GameValues.gvAtomic.PROVINCE_DESTROY_MARKET && province.getLvlOfMarket() > 0) {
+                  province.setLvlOfMarket(0);
+               }
+            } catch (Exception ex) {
+               CFG.exceptionStack(ex);
+            }
+
+            try {
+               int tempWarID = CFG.core.getWarID(civID, province.getTrueOwnerOfProv());
+               if (tempWarID >= 0) {
+                  CFG.core.updateWarStatistics(tempWarID, civID, province.getTrueOwnerOfProv(), Math.max(out + armyLosses, 0), Math.max(economyLosses, 0));
+               }
+            } catch (Exception ex) {
+               CFG.exceptionStack(ex);
+            }
+
+            return out;
+         }
+      } catch (Exception exr) {
+         CFG.exceptionStack(exr);
+      }
+
+      return 0;
+   }
+
+   public static ME_Hover_v2 getHoverNuke() {
+      List<MEHover_2E> nElements = new ArrayList<>();
+      List<ME_Hover_2Type> nData = new ArrayList<>();
+      nData.add(new ME_Hover_2Type_Text_Big(CFG.lang.get("BuildAnAtomicBomb"), CFG.COLOR_HOVER_TITLE));
+      nData.add(new ME_Hover_2Type_Flag_Big(CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId(), CFG.PADD, 0));
+      nData.add(new ME_Hover_2Type_Image_Big(Images.nuke, CFG.PADD, 0));
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      nData.add(new ME_Hover_2Type_Space());
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      nData.add(new ME_Hover_2Type_Text(CFG.lang.get("Cost") + ": "));
+      nData.add(
+         new ME_Hover_2Type_Text(
+            CFG.getNumberWthSpaces("" + getAtomicBombCost(CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId())),
+            CFG.core.getCiv(CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId()).getGold()
+                  >= getAtomicBombCost(CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId())
+               ? CFG.COLOR_GOLD
+               : CFG.COLOR_NEGATIVE_2
+         )
+      );
+      nData.add(new ME_Hover_2Type_Image(Images.topGold(), CFG.PADD, 0));
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      nData.add(
+         new ME_Hover_2Type_Text(CFG.lang.get("ConstructionWillTakeXurns", getAtomicBombConstructionTime(CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId())))
+      );
+      nData.add(new ME_Hover_2Type_Image(Images.time, CFG.PADD, 0));
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      nData.add(
+         new ME_Hover_2Type_Text(
+            GameCalendar.getDate_ByTurnID(GameCalendar.TURNID + getAtomicBombConstructionTime(CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId()))
+         )
+      );
+      nData.add(new ME_Hover_2Type_Image(Images.time, CFG.PADD, 0));
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      nData.add(new ME_Hover_2Type_Space());
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      nData.add(new ME_Hover_2Type_Text(CFG.lang.get("RequiredTechnologyLevel") + ": "));
+      nData.add(
+         new ME_Hover_2Type_Text(
+            "" + CFG.NUKES_REQUIRED_TECH_LVL,
+            CFG.core.getCiv(CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId()).getTechLevel() >= CFG.NUKES_REQUIRED_TECH_LVL
+               ? CFG.COLOR_TECHNOLOGY
+               : CFG.COLOR_NEGATIVE_2
+         )
+      );
+      nData.add(new ME_Hover_2Type_Image(Images.technology, CFG.PADD, 0));
+      nData.add(
+         new ME_Hover_2Type_Image(
+            CFG.core.getCiv(CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId()).getTechLevel() >= CFG.NUKES_REQUIRED_TECH_LVL
+               ? Images.iconTrue
+               : Images.iconFalse,
+            CFG.PADD,
+            0
+         )
+      );
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      if (CFG.NUKES_MIN_YEAR_ENABLED) {
+         nData.add(new ME_Hover_2Type_Text(CFG.lang.get("MinimumYearForNukes") + ": "));
+         nData.add(
+            new ME_Hover_2Type_Text(
+               "" + GameValues.gvAtomic.ATOMIC_BOMB_MIN_YEAR,
+               GameCalendar.currYear >= GameValues.gvAtomic.ATOMIC_BOMB_MIN_YEAR ? CFG.COLOR_TEXT_NUM_OF_PROVINCES : CFG.COLOR_NEGATIVE_2
+            )
+         );
+         nData.add(new ME_Hover_2Type_Image(Images.time, CFG.PADD, 0));
+         nData.add(
+            new ME_Hover_2Type_Image(GameCalendar.currYear >= GameValues.gvAtomic.ATOMIC_BOMB_MIN_YEAR ? Images.iconTrue : Images.iconFalse, CFG.PADD, 0)
+         );
+         nElements.add(new MEHover_2E(nData));
+         nData.clear();
+      }
+
+      nData.add(new ME_Hover_2Type_Text(CFG.lang.get("EnableNuclearWeapons") + ": "));
+      nData.add(
+         new ME_Hover_2Type_Text(
+            "" + (CFG.ENABLE_NUKES ? CFG.lang.get("On") : CFG.lang.get("Off")), CFG.ENABLE_NUKES ? CFG.COLOR_POSITIVE : CFG.COLOR_NEGATIVE_2
+         )
+      );
+      nData.add(new ME_Hover_2Type_Image(Images.nuke, CFG.PADD, 0));
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      nData.add(new ME_Hover_2Type_Space());
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      nData.add(new ME_Hover_2Type_Text(CFG.lang.get("NukesRestrictedToTopCivilizations") + ": "));
+      nData.add(new ME_Hover_2Type_Text("" + CFG.getNumberWthSpaces("" + CFG.NUKES_TOP_CIVS) + " / " + (CFG.core.getCivsSize() - 1), CFG.COLOR_HOVER_TITLE));
+      nData.add(new ME_Hover_2Type_Image(Images.rank, CFG.PADD, 0));
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      nData.add(new ME_Hover_2Type_TextDesc(CFG.lang.get("NuclearWeaponsCanOnlyBeBuiltByTheTopRankedCivs")));
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      nData.add(new ME_Hover_2Type_Text(CFG.lang.get("Ranking") + ": "));
+      nData.add(new ME_Hover_2Type_Text("" + CFG.core.getCiv(CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId()).getRankPos(), CFG.COLOR_HOVER_TITLE));
+      nData.add(new ME_Hover_2Type_Flag(CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId(), CFG.PADD, 0));
+      nElements.add(new MEHover_2E(nData));
+      nData.clear();
+      return new ME_Hover_v2(nElements);
+   }
+}
